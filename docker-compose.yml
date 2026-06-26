@@ -1,0 +1,27 @@
+services:
+  decoder:
+    build:
+      context: ./decoder
+      args:
+        # Add more flags here to compile in additional SDR drivers, e.g.:
+        # READSB_MAKE_FLAGS: "RTLSDR=yes BLADERF=yes"
+        READSB_MAKE_FLAGS: "RTLSDR=yes"
+    environment:
+      # Override to match your hardware: rtlsdr | bladerf | hackrf | limesdr
+      DEVICE_TYPE: rtlsdr
+    devices:
+      # Passes all USB devices through; narrow this to a specific bus/device
+      # path (e.g. /dev/bus/usb/001/003) once you know your dongle's address.
+      - /dev/bus/usb:/dev/bus/usb
+    ports:
+      - "30002:30002"   # raw output
+      - "30003:30003"   # SBS / BaseStation output
+      - "30005:30005"   # Beast output
+    restart: unless-stopped
+    networks:
+      - adsb
+
+networks:
+  adsb:
+    driver: bridge
+    name: adsb  # explicit name so other compose projects can reference it as external
